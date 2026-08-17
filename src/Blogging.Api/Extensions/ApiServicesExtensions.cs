@@ -1,9 +1,7 @@
-using Asp.Versioning;
 using Blogging.Api.Serialization;
 using Blogging.Api.Validation;
 using Blogging.Infrastructure.Persistence;
 using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Blogging.Api.Extensions;
 
@@ -32,21 +30,6 @@ public static class ApiServicesExtensions
             };
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
-
-        // API versioning (URL segment + header), ready for the JSON→XML evolution.
-        services.AddApiVersioning(options =>
-            {
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-                options.AssumeDefaultVersionWhenUnspecified = true;
-                options.ReportApiVersions = true;
-                options.ApiVersionReader = ApiVersionReader.Combine(
-                    new HeaderApiVersionReader("X-Api-Version"),
-                    new QueryStringApiVersionReader("api-version"));
-            })
-            .AddApiExplorer(options =>
-            {
-                options.GroupNameFormat = "'v'VVV";
-            });
 
         // Liveness (process up) vs readiness (can reach the database).
         services.AddHealthChecks()

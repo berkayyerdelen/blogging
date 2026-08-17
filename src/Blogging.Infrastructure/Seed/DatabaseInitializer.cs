@@ -16,25 +16,34 @@ public static class DatabaseInitializer
     public static Task MigrateAsync(BloggingDbContext dbContext, CancellationToken cancellationToken = default) =>
         dbContext.Database.MigrateAsync(cancellationToken);
 
+    /// <summary>
+    /// Idempotently ensures the two fixed authors exist. Safe to run repeatedly
+    /// and on a database that already contains other authors.
+    /// </summary>
     public static async Task SeedAsync(BloggingDbContext dbContext, CancellationToken cancellationToken = default)
     {
-        if (await dbContext.Authors.AnyAsync(cancellationToken))
+        var added = false;
+        added |= await EnsureAuthorAsync(dbContext, AdaLovelaceId, "Ada", "Lovelace", cancellationToken);
+        added |= await EnsureAuthorAsync(dbContext, AlanTuringId, "Alan", "Turing", cancellationToken);
+
+        if (added)
         {
-            return;
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
-
-        dbContext.Authors.AddRange(
-            CreateAuthor(AdaLovelaceId, "Ada", "Lovelace"),
-            CreateAuthor(AlanTuringId, "Alan", "Turing"));
-
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    private static Author CreateAuthor(Guid id, string name, string surname)
+    private static async Task<bool> EnsureAuthorAsync(
+        BloggingDbContext dbContext, Guid id, string name, string surname, CancellationToken cancellationToken)
     {
+        if (await dbContext.Authors.AnyAsync(a => a.Id == id, cancellationToken))
+        {
+            return false;
+        }
+
         var author = new Author(name, surname);
         // Override the domain-generated id with a fixed one for referenceable seed data.
         typeof(Author).GetProperty(nameof(Author.Id))!.SetValue(author, id);
-        return author;
+        dbContext.Authors.Add(author);
+        return true;
     }
 }

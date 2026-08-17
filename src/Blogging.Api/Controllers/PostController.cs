@@ -1,4 +1,3 @@
-using Asp.Versioning;
 using Blogging.Api.Mapping;
 using Blogging.Api.Requests;
 using Blogging.Api.Responses;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Blogging.Api.Controllers;
 
 [ApiController]
-[ApiVersion(1.0)]
 [Route("post")]
 [Produces("application/json")]
 public sealed class PostController : ControllerBase

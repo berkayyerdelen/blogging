@@ -4,7 +4,6 @@ using Blogging.Infrastructure;
 using Blogging.Infrastructure.Persistence;
 using Blogging.Infrastructure.Seed;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 const string ServiceName = "Blogging.Api";
 
