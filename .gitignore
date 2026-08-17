@@ -1,0 +1,12 @@
+## .NET / Rider
+bin/
+obj/
+.vs/
+*.user
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.DotSettings.user
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/shelf

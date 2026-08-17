@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: blogging
+      POSTGRES_USER: blogging
+      POSTGRES_PASSWORD: blogging
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blogging -d blogging"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot job: apply migrations (and seed) before the API starts.
+  migrator:
+    build:
+      context: .
+      dockerfile: src/Blogging.Api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__BloggingDb: "Host=postgres;Port=5432;Database=blogging;Username=blogging;Password=blogging"
+    # ENTRYPOINT is `dotnet Blogging.Api.dll`; these are appended as its args.
+    command: ["database", "migrate", "--seed"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Blogging.Api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Swagger__Enabled: "true"
+      ConnectionStrings__BloggingDb: "Host=postgres;Port=5432;Database=blogging;Username=blogging;Password=blogging"
+      # Point at an OTLP collector to export traces/metrics/logs:
+      # OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+    ports:
+      # Host 8081 → container 8080 (host 8080 is taken by another local app).
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  pgdata:
