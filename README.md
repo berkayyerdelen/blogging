@@ -87,10 +87,6 @@ create, `200/400/404/406`); and responses carry hypermedia `links` (HATEOAS) so 
 client can discover related actions (`self`, `with-author`) instead of hard-coding
 URLs.
 
-**GUID keys.** Ids are client-generated `Guid`s created in the domain, so an
-entity has its identity before it ever touches the database — no insert round-trip
-to learn the id, and ids can be generated anywhere (useful for distributed or
-offline scenarios).
 
 **PostgreSQL + gated migrations.** Data lives in PostgreSQL via EF Core. Schema
 changes are applied by an explicit one-shot `migrator` step before the API starts,
